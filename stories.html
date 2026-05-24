@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Истории успеха</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:#f5f5f7; }
+    .stories-page { min-height:100vh; padding-top:80px; }
+
+    .stories-hero { background:linear-gradient(135deg,#6c5ce7,#a29bfe); padding:60px 24px; text-align:center; color:#fff; }
+    .stories-hero h1 { font-size:38px; font-weight:800; margin-bottom:10px; }
+    .stories-hero p { font-size:17px; opacity:.85; max-width:520px; margin:0 auto; }
+
+    .filter-wrap { max-width:1100px; margin:0 auto; padding:28px 24px 0; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+    .filter-left { display:flex; gap:8px; flex-wrap:wrap; }
+    .filter-btn { background:#fff; border:1.5px solid #eee; border-radius:99px; padding:8px 18px; font-size:13px; font-weight:600; color:#888; cursor:pointer; font-family:inherit; transition:all .2s; }
+    .filter-btn:hover { border-color:#6c5ce7; color:#6c5ce7; }
+    .filter-btn.active { background:#6c5ce7; border-color:#6c5ce7; color:#fff; }
+    .filter-right { display:flex; gap:8px; }
+    .origin-btn { background:#fff; border:1.5px solid #eee; border-radius:99px; padding:8px 18px; font-size:13px; font-weight:700; color:#888; cursor:pointer; font-family:inherit; transition:all .2s; }
+    .origin-btn.active { background:#1a1a2e; border-color:#1a1a2e; color:#fff; }
+
+    .stories-grid { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:24px; }
+
+    .story-card { background:#fff; border-radius:22px; overflow:hidden; box-shadow:0 2px 16px rgba(0,0,0,0.06); transition:all .25s; cursor:pointer; border:1.5px solid transparent; }
+    .story-card:hover { transform:translateY(-5px); box-shadow:0 12px 40px rgba(108,92,231,0.15); border-color:#a29bfe; }
+
+    .card-photo { width:100%; height:220px; object-fit:cover; object-position:top; display:block; }
+    .card-photo-placeholder { width:100%; height:220px; display:flex; align-items:center; justify-content:center; font-size:80px; }
+
+    .card-body { padding:20px 22px 16px; }
+    .card-sphere { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+    .card-name { font-size:19px; font-weight:800; color:#1a1a2e; margin-bottom:4px; }
+    .card-role { font-size:13px; color:#888; margin-bottom:12px; font-weight:500; }
+    .card-quote { font-size:13px; color:#555; line-height:1.65; margin-bottom:16px; border-left:3px solid #a29bfe; padding-left:12px; }
+    .card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+    .card-tag { background:#f0efff; color:#6c5ce7; border-radius:99px; padding:4px 10px; font-size:11px; font-weight:600; }
+    .card-btn { width:100%; background:linear-gradient(135deg,#6c5ce7,#a29bfe); color:#fff; border:none; border-radius:12px; padding:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:inherit; transition:transform .15s; }
+    .card-btn:hover { transform:translateY(-1px); }
+
+    /* Detail Modal */
+    .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(10px); z-index:1000; align-items:center; justify-content:center; padding:20px; }
+    .modal-overlay.show { display:flex; animation:fadeIn .2s ease; }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal-box { background:#fff; border-radius:24px; max-width:620px; width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 24px 80px rgba(0,0,0,0.3); }
+    .modal-photo { width:100%; height:280px; object-fit:cover; object-position:top; border-radius:24px 24px 0 0; }
+    .modal-photo-placeholder { width:100%; height:280px; display:flex; align-items:center; justify-content:center; font-size:100px; border-radius:24px 24px 0 0; }
+    .modal-close { position:absolute; top:16px; right:16px; background:rgba(0,0,0,0.4); border:none; border-radius:50%; width:36px; height:36px; color:#fff; font-size:20px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .modal-content { padding:28px 32px 32px; }
+    .modal-sphere { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:8px; }
+    .modal-name { font-size:26px; font-weight:800; color:#1a1a2e; margin-bottom:6px; }
+    .modal-role { font-size:15px; color:#888; margin-bottom:20px; }
+    .modal-section { font-size:12px; font-weight:700; color:#aaa; text-transform:uppercase; letter-spacing:.8px; margin:20px 0 10px; }
+    .modal-text { font-size:15px; color:#444; line-height:1.75; }
+    .modal-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin:20px 0; }
+    .stat-box { background:#f8f8f8; border-radius:14px; padding:16px; text-align:center; }
+    .stat-val { font-size:20px; font-weight:800; color:#6c5ce7; }
+    .stat-lbl { font-size:11px; color:#aaa; font-weight:600; margin-top:2px; }
+    .modal-quote { background:linear-gradient(135deg,#f0efff,#e8f0ff); border-radius:14px; padding:20px; margin:16px 0; font-size:15px; color:#1a1a2e; font-style:italic; line-height:1.7; }
+    .modal-lessons { display:flex; flex-direction:column; gap:10px; }
+    .lesson-item { display:flex; gap:12px; align-items:flex-start; background:#f8f8f8; border-radius:12px; padding:14px; }
+    .lesson-num { width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6c5ce7,#a29bfe); color:#fff; font-size:13px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .lesson-text { font-size:14px; color:#444; line-height:1.6; }
+
+    @media(max-width:600px) {
+      .stories-hero h1 { font-size:26px; }
+      .stories-grid { grid-template-columns:1fr; }
+      .modal-stats { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+
+<div class="stories-page">
+  <div class="stories-hero">
+    <h1>⭐ Истории успеха</h1>
+    <p>Реальные люди которые выбрали профессию и изменили мир вокруг себя</p>
+  </div>
+
+  <div class="filter-wrap">
+    <div class="filter-left">
+      <button class="filter-btn active" onclick="setFilter('all',this)">🌐 Все</button>
+      <button class="filter-btn" onclick="setFilter('it',this)">💻 IT</button>
+      <button class="filter-btn" onclick="setFilter('medicine',this)">🩺 Медицина</button>
+      <button class="filter-btn" onclick="setFilter('business',this)">📊 Бизнес</button>
+      <button class="filter-btn" onclick="setFilter('education',this)">📚 Образование</button>
+      <button class="filter-btn" onclick="setFilter('architecture',this)">🏛️ Архитектура</button>
+      <button class="filter-btn" onclick="setFilter('science',this)">🔬 Наука</button>
+    </div>
+    <div class="filter-right">
+      <button class="origin-btn active" id="origin-all" onclick="setOrigin('all',this)">🌍 Все</button>
+      <button class="origin-btn" id="origin-local" onclick="setOrigin('local',this)">🇺🇿 Местные</button>
+      <button class="origin-btn" id="origin-global" onclick="setOrigin('global',this)">🌐 Мировые</button>
+    </div>
+  </div>
+
+  <div class="stories-grid" id="stories-grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box" style="position:relative">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('show')">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script>
+const STORIES = [
+  // ── МЕСТНЫЕ (local) ──
+  {
+    id:'sardor', origin:'local', sphere:'it', sphereLabel:'💻 IT / Предпринимательство', color:'#6c5ce7',
+    name:'Сардор Умаров', role:'Основатель Uzum Market', emoji:'🛒',
+    photo:'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80',
+    shortQuote:'Мы создали маркетплейс с нуля и за 2 года стали лидерами рынка Узбекистана.',
+    tags:['E-commerce','Стартап','Лидерство'],
+    fullBio:'Сардор Умаров — один из ведущих предпринимателей Узбекистана в сфере электронной коммерции. Имея опыт в технологическом бизнесе, он вместе с командой создал Uzum Market — крупнейший маркетплейс страны.',
+    stats:[{v:'5M+',l:'Пользователей'},{v:'2021',l:'Год основания'},{v:'#1',l:'В Узбекистане'}],
+    quote:'Самое важное — не бояться начинать. Рынок Узбекистана огромный и возможности есть в каждой сфере.',
+    lessons:['Начни с малого — изучи проблему рынка и предложи решение','Собери сильную команду — один ты не построишь компанию','Не бойся конкуренции — она делает тебя лучше','Инвестируй в технологии с первого дня']
+  },
+  {
+    id:'sherzod', origin:'local', sphere:'it', sphereLabel:'💻 IT / Финтех', color:'#0984e3',
+    name:'Шерзод Шерматов', role:'Министр цифрового развития Узбекистана', emoji:'🏛️',
+    photo:'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80',
+    shortQuote:'Цифровизация Узбекистана — это не будущее, это наше настоящее.',
+    tags:['Правительство','Цифровизация','IT Park'],
+    fullBio:'Шерзод Шерматов — министр цифрового развития и информационных технологий Узбекистана. Под его руководством был создан IT Park, введены налоговые льготы для IT компаний и запущены десятки государственных цифровых сервисов.',
+    stats:[{v:'500+',l:'IT компаний'},{v:'50K+',l:'IT специалистов'},{v:'30%',l:'Рост сектора'},{v:'2019',l:'Создан IT Park'}],
+    quote:'IT сфера — это не просто работа, это возможность изменить жизнь миллионов людей.',
+    lessons:['Образование — главный ключ к успеху в IT','Создавай экосистему — помогай другим расти','Государство и бизнес должны работать вместе','Инвестируй в молодёжь — они будущее страны']
+  },
+  {
+    id:'nodira', origin:'local', sphere:'medicine', sphereLabel:'🩺 Медицина', color:'#00b894',
+    name:'Нодира Юсупова', role:'Главный кардиолог, Клиника Ибн Сино', emoji:'❤️',
+    photo:'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80',
+    shortQuote:'Медицина — это призвание. Каждый спасённый человек стоит всех трудностей.',
+    tags:['Кардиология','Наука','Женщина-лидер'],
+    fullBio:'Нодира Юсупова — первый кардиолог Узбекистана с международным сертификатом ESC (Европейское общество кардиологов). Окончила Ташкентскую медицинскую академию с отличием, прошла стажировку в Германии и Турции.',
+    stats:[{v:'5000+',l:'Пациентов'},{v:'15',l:'Лет опыта'},{v:'ESC',l:'Сертификат'}],
+    quote:'Не останавливайтесь на достигнутом. В медицине всегда есть чему учиться.',
+    lessons:['Выберите узкую специализацию — станьте лучшим в ней','Международный опыт открывает новые горизонты','Продолжайте учиться даже будучи профессионалом','Пациент — главная мотивация вашей работы']
+  },
+  {
+    id:'alisher', origin:'local', sphere:'business', sphereLabel:'📊 Бизнес / Банкинг', color:'#e17055',
+    name:'Алишер Каримов', role:'CEO Kapitalbank', emoji:'🏦',
+    photo:'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=400&q=80',
+    shortQuote:'Банкинг будущего — это технологии и человеческий подход.',
+    tags:['Банкинг','Финтех','Менеджмент'],
+    fullBio:'Алишер Каримов руководит одним из крупнейших частных банков Узбекистана. Под его руководством Kapitalbank запустил полноценный мобильный банкинг и перевёл 80% услуг в онлайн формат.',
+    stats:[{v:'3000+',l:'Сотрудников'},{v:'1M+',l:'Клиентов'},{v:'80%',l:'Услуг онлайн'}],
+    quote:'Финансовая доступность — это право каждого человека, а не привилегия.',
+    lessons:['Изучите финансы глубоко — это основа бизнеса','Цифровизация — не выбор, а необходимость','Команда важнее любой стратегии','Клиент всегда в центре всех решений']
+  },
+  {
+    id:'zuhra', origin:'local', sphere:'education', sphereLabel:'📚 Образование', color:'#fdcb6e',
+    name:'Зухра Мирзаева', role:'Ректор Westminster International University', emoji:'🎓',
+    photo:'https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&q=80',
+    shortQuote:'Образование — это не просто знания, это формирование личности будущего лидера.',
+    tags:['Образование','Лидерство','Наука'],
+    fullBio:'Зухра Мирзаева — один из ведущих педагогов Узбекистана. Руководит международным университетом и активно работает над реформой системы образования страны.',
+    stats:[{v:'5000+',l:'Студентов'},{v:'20+',l:'Лет в образовании'},{v:'50+',l:'Партнёров'}],
+    quote:'Каждый студент — это потенциальный лидер. Наша задача — помочь им раскрыться.',
+    lessons:['Образование — лучшая инвестиция в жизни','Международное образование расширяет горизонты','Менторство меняет жизни людей','Никогда не переставайте учиться сами']
+  },
+  {
+    id:'bobur', origin:'local', sphere:'architecture', sphereLabel:'🏛️ Архитектура', color:'#a29bfe',
+    name:'Бобур Рашидов', role:'Главный архитектор Ташкента', emoji:'🏗️',
+    photo:'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80',
+    shortQuote:'Каждое здание — это история. Наша задача создавать истории которые останутся на века.',
+    tags:['Архитектура','Урбанистика','Дизайн'],
+    fullBio:'Бобур Рашидов — ведущий архитектор Узбекистана, участвовавший в проектировании ключевых объектов Ташкента. Получил образование в Италии и вернулся на родину чтобы изменить архитектурный облик столицы.',
+    stats:[{v:'50+',l:'Проектов'},{v:'20',l:'Лет опыта'},{v:'3',l:'Награды'}],
+    quote:'Архитектура — это застывшая музыка. Каждое здание рассказывает свою историю.',
+    lessons:['Учитесь у мировых мастеров но создавайте своё','Понимайте культуру и историю места','Устойчивость и красота должны идти вместе','Слушайте людей для которых вы строите']
+  },
+
+  // ── МИРОВЫЕ (global) ──
+  {
+    id:'musk', origin:'global', sphere:'it', sphereLabel:'💻 IT / Инженерия', color:'#1a1a2e',
+    name:'Илон Маск', role:'CEO Tesla, SpaceX, основатель Neuralink', emoji:'🚀',
+    photo:'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=400&q=80',
+    shortQuote:'Если что-то достаточно важно, делайте это даже если шансы на успех против вас.',
+    tags:['Tesla','SpaceX','AI','Предпринимательство'],
+    fullBio:'Илон Маск — один из самых влиятельных предпринимателей нашего времени. Основал PayPal, Tesla, SpaceX, Neuralink и X (Twitter). Его цель — сделать человечество мультипланетной цивилизацией. Вырос в Южной Африке, получил образование в США.',
+    stats:[{v:'$200B+',l:'Состояние'},{v:'100K+',l:'Сотрудников'},{v:'6',l:'Компаний'}],
+    quote:'Первый шаг — установить что возможно, затем вероятно произойдёт.',
+    lessons:['Думайте масштабно — не бойтесь больших целей','Учитесь на провалах — они неизбежны','Физика важнее мнения экспертов','Работайте усерднее всех вокруг']
+  },
+  {
+    id:'zuckerberg', origin:'global', sphere:'it', sphereLabel:'💻 IT / Социальные сети', color:'#1877f2',
+    name:'Марк Цукерберг', role:'CEO и основатель Meta (Facebook)', emoji:'👥',
+    photo:'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=400&q=80',
+    shortQuote:'Самый большой риск — не рисковать вообще.',
+    tags:['Meta','Facebook','AI','Социальные сети'],
+    fullBio:'Марк Цукерберг создал Facebook в 19 лет в комнате общежития Гарварда. Сегодня Meta — компания с 3 миллиардами пользователей. Он программировал с детства и всегда верил в силу человеческих связей.',
+    stats:[{v:'3B+',l:'Пользователей'},{v:'19',l:'Лет при создании'},{v:'$100B+',l:'Состояние'}],
+    quote:'Движение быстро и ломайте вещи. Если вы ничего не ломаете — вы недостаточно быстро двигаетесь.',
+    lessons:['Начните делать сейчас — не ждите идеального момента','Думайте о пользователях прежде всего','Нанимайте людей умнее себя','Будьте готовы полностью изменить продукт']
+  },
+  {
+    id:'gates', origin:'global', sphere:'it', sphereLabel:'💻 IT / Филантропия', color:'#00a4ef',
+    name:'Билл Гейтс', role:'Основатель Microsoft, филантроп', emoji:'💻',
+    photo:'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=400&q=80',
+    shortQuote:'Успех — плохой учитель. Он заставляет умных людей думать что они не могут проиграть.',
+    tags:['Microsoft','Образование','Здоровье','Наука'],
+    fullBio:'Билл Гейтс бросил Гарвард чтобы основать Microsoft. Его программное обеспечение изменило мир. Сегодня он тратит миллиарды на борьбу с болезнями и улучшение образования через Фонд Билла и Мелинды Гейтс.',
+    stats:[{v:'$100B+',l:'Пожертвований'},{v:'1975',l:'Основан Microsoft'},{v:'135+',l:'Стран помощи'}],
+    quote:'Жизнь несправедлива — привыкните к этому.',
+    lessons:['Читайте много — знания это сила','Филантропия — часть ответственности успеха','Фокусируйтесь на проблемах которые важны','Партнёрство важнее соперничества']
+  },
+  {
+    id:'christiaan', origin:'global', sphere:'medicine', sphereLabel:'🩺 Медицина / Хирургия', color:'#00b894',
+    name:'Кристиан Барнард', role:'Первый хирург пересадивший сердце человеку', emoji:'❤️',
+    photo:'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&q=80',
+    shortQuote:'Боль — это привилегия живых. Только мёртвые не чувствуют боли.',
+    tags:['Хирургия','История медицины','Наука'],
+    fullBio:'Кристиан Барнард — южноафриканский хирург, который 3 декабря 1967 года провёл первую в мире успешную пересадку сердца. Эта операция изменила медицину навсегда. Он учился в США и вернулся в Африку чтобы совершить революцию.',
+    stats:[{v:'1967',l:'Первая операция'},{v:'18',l:'Часов операции'},{v:'№1',l:'В истории медицины'}],
+    quote:'Слишком много людей живут жизнями полными страха. Страх — главный враг прогресса.',
+    lessons:['Готовьтесь годами к одному великому моменту','Риск — часть великих достижений','Учитесь у лучших в мире','Возвращайте знания своему народу']
+  },
+  {
+    id:'zaha', origin:'global', sphere:'architecture', sphereLabel:'🏛️ Архитектура', color:'#fd79a8',
+    name:'Заха Хадид', role:'Архитектор, лауреат Притцкеровской премии', emoji:'🏗️',
+    photo:'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=400&q=80',
+    shortQuote:'Нет ничего невозможного — слово невозможно не в моём словаре.',
+    tags:['Архитектура','Дизайн','Женщина-лидер'],
+    fullBio:'Заха Хадид — иракско-британский архитектор, первая женщина получившая Притцкеровскую премию (архитектурный Нобель). Её здания отличаются футуристическими формами и кажутся невозможными. Она доказала что в архитектуре нет границ.',
+    stats:[{v:'1',l:'Первая женщина-лауреат'},{v:'950+',l:'Проектов'},{v:'44',l:'Страны мира'}],
+    quote:'Я отказываюсь принимать идею что всё уже сделано.',
+    lessons:['Разрушайте стереотипы — они ограничивают вас','Ваш уникальный стиль — ваша суперсила','Упорство важнее таланта','Пол и происхождение не определяют ваш потолок']
+  },
+  {
+    id:'curie', origin:'global', sphere:'science', sphereLabel:'🔬 Наука / Физика', color:'#74b9ff',
+    name:'Мария Кюри', role:'Двойной лауреат Нобелевской премии', emoji:'⚗️',
+    photo:'https://images.unsplash.com/photo-1532094349884-543559c1571f?w=400&q=80',
+    shortQuote:'Ничего в жизни не следует бояться, следует только понять.',
+    tags:['Физика','Химия','Наука','Женщина-лидер'],
+    fullBio:'Мария Кюри — единственный человек в истории получивший Нобелевскую премию в двух разных науках (физика и химия). Открыла полоний и радий. Работала в мире где женщинам запрещали учиться в университетах.',
+    stats:[{v:'2',l:'Нобелевские премии'},{v:'1898',l:'Открытие радия'},{v:'1',l:'Первая в истории'}],
+    quote:'Я не думаю что нужно бояться радиации.',
+    lessons:['Любопытство — главный двигатель науки','Преодолевайте барьеры которые общество ставит перед вами','Результаты важнее признания','Посвятите жизнь тому что меняет мир']
+  },
+];
+
+let currentSphere = 'all';
+let currentOrigin = 'all';
+
+function renderStories() {
+  let list = STORIES;
+  if (currentSphere !== 'all') list = list.filter(s => s.sphere === currentSphere);
+  if (currentOrigin !== 'all') list = list.filter(s => s.origin === currentOrigin);
+
+  const grid = document.getElementById('stories-grid');
+  grid.innerHTML = '';
+
+  if (list.length === 0) {
+    grid.innerHTML = '<div style="text-align:center;padding:60px;color:#aaa;font-size:16px;grid-column:1/-1;">Нет историй по выбранным фильтрам</div>';
+    return;
+  }
+
+  list.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'story-card';
+    div.innerHTML = `
+      <img class="card-photo" src="${s.photo}" alt="${s.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+      <div class="card-photo-placeholder" style="background:${s.color}22;display:none">${s.emoji}</div>
+      <div class="card-body">
+        <div class="card-sphere" style="color:${s.color}">${s.sphereLabel}</div>
+        <div class="card-name">${s.name}</div>
+        <div class="card-role">${s.role}</div>
+        <div class="card-quote">${s.shortQuote}</div>
+        <div class="card-tags">${s.tags.map(t=>`<span class="card-tag">${t}</span>`).join('')}</div>
+        <button class="card-btn" onclick="openStory('${s.id}')">🔍 Читать историю</button>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+function setFilter(sphere, el) {
+  currentSphere = sphere;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderStories();
+}
+
+function setOrigin(origin, el) {
+  currentOrigin = origin;
+  document.querySelectorAll('.origin-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderStories();
+}
+
+function openStory(id) {
+  const s = STORIES.find(x => x.id === id);
+  if (!s) return;
+
+  const statsHTML = s.stats.map(st => `
+    <div class="stat-box">
+      <div class="stat-val">${st.v}</div>
+      <div class="stat-lbl">${st.l}</div>
+    </div>`).join('');
+
+  const lessonsHTML = s.lessons.map((l,i) => `
+    <div class="lesson-item">
+      <div class="lesson-num">${i+1}</div>
+      <div class="lesson-text">${l}</div>
+    </div>`).join('');
+
+  document.getElementById('modal-content').innerHTML = `
+    <img class="modal-photo" src="${s.photo}" alt="${s.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+    <div class="modal-photo-placeholder" style="background:${s.color}22;display:none">${s.emoji}</div>
+    <div class="modal-content">
+      <div class="modal-sphere" style="color:${s.color}">${s.sphereLabel}</div>
+      <div class="modal-name">${s.name}</div>
+      <div class="modal-role">${s.role}</div>
+      <div class="modal-section">📊 В цифрах</div>
+      <div class="modal-stats">${statsHTML}</div>
+      <div class="modal-section">👤 Биография</div>
+      <div class="modal-text">${s.fullBio}</div>
+      <div class="modal-quote">"${s.quote}"</div>
+      <div class="modal-section">💡 Уроки для тебя</div>
+      <div class="modal-lessons">${lessonsHTML}</div>
+    </div>`;
+
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal') document.getElementById('modal').classList.remove('show');
+}
+
+renderStories();
+</script>
+</body>
+</html>

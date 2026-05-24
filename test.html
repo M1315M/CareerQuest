@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Тест личности</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="test">
+<div id="nav-placeholder"></div>
+
+<div class="test-page">
+  <div class="test-container">
+    <div class="test-header">
+      <div class="badge badge-primary" style="margin-bottom:14px">MBTI</div>
+      <h1 data-i18n="test.title">Тест личности</h1>
+      <p data-i18n="test.subtitle">Ответь честно — нет правильных или неправильных ответов.</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span class="progress-label" data-i18n="test.progress">Прогресс</span>
+        <span class="progress-count">1 / 16</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-dim"></div>
+      <div class="question-text"></div>
+      <div class="options">
+        <button class="option-btn"></button>
+        <button class="option-btn"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script src="js/test.js"></script>
+<script>
+  // redirect to register if not logged in
+  if (localStorage.getItem('cq_logged_in') !== 'true') {
+    window.location.href = 'register.html';
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    initTest();
+  });
+</script>
+</body>
+</html>

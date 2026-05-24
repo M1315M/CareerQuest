@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Профиль</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="profile">
+<div id="nav-placeholder"></div>
+
+<div class="profile-page">
+  <div class="container">
+    <h1 class="section-title" style="margin-bottom:32px" data-i18n="profile.title">Мой профиль</h1>
+    <div class="profile-grid">
+
+      <!-- Sidebar -->
+      <div class="profile-sidebar">
+        <div class="avatar-wrap" id="avatar-initials">?</div>
+        <div class="profile-name" id="display-name">—</div>
+        <div class="profile-type-badge" id="profile-type-badge">—</div>
+        <div style="width:100%;height:1px;background:var(--border);margin:20px 0"></div>
+        <div class="profile-stat">
+          <div class="profile-stat-label" data-i18n="profile.type_label">Тип личности</div>
+          <div class="profile-stat-val" id="sidebar-type">—</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-label" data-i18n="profile.age">Возраст</div>
+          <div class="profile-stat-val" id="sidebar-age">—</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-label" data-i18n="profile.city">Город</div>
+          <div class="profile-stat-val" id="sidebar-city">—</div>
+        </div>
+        <div style="margin-top:24px">
+          <a href="register.html" class="btn btn-primary btn-sm" style="width:100%;text-align:center" data-i18n="nav.test">Пройти тест</a>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div class="profile-main">
+
+        <!-- Personal info -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">👤 <span data-i18n="profile.personal_info">Личная информация</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div class="input-group" style="grid-column:1/-1">
+              <label class="input-label" data-i18n="profile.name_placeholder">Имя</label>
+              <input class="input-field" id="input-name" type="text" placeholder="Введи своё имя" data-i18n-ph="profile.name_placeholder"/>
+            </div>
+            <div class="input-group">
+              <label class="input-label" data-i18n="profile.age">Возраст</label>
+              <input class="input-field" id="input-age" type="number" placeholder="18"/>
+            </div>
+            <div class="input-group">
+              <label class="input-label" data-i18n="profile.city">Город</label>
+              <input class="input-field" id="input-city" type="text" placeholder="Ташкент"/>
+            </div>
+            <div class="input-group" style="grid-column:1/-1">
+              <label class="input-label" data-i18n="profile.interests">Интересы</label>
+              <input class="input-field" id="input-interests" type="text" placeholder="Дизайн, программирование, медицина…"/>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveProfile()" style="margin-top:8px" data-i18n="profile.save">Сохранить</button>
+        </div>
+
+        <!-- Simulation progress -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">🎮 <span data-i18n="profile.progress_title">Прогресс симуляций</span></div>
+          <div class="progress-item">
+            <div class="progress-item-header">
+              <span class="progress-item-name">Data Analyst</span>
+              <span class="progress-item-pct">0%</span>
+            </div>
+            <div class="progress-bar-sm"><div class="progress-fill-sm" style="width:0%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-item-header">
+              <span class="progress-item-name">UX Designer</span>
+              <span class="progress-item-pct">0%</span>
+            </div>
+            <div class="progress-bar-sm"><div class="progress-fill-sm" style="width:0%"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-item-header">
+              <span class="progress-item-name">Surgeon</span>
+              <span class="progress-item-pct">0%</span>
+            </div>
+            <div class="progress-bar-sm"><div class="progress-fill-sm" style="width:0%"></div></div>
+          </div>
+          <div style="margin-top:16px">
+            <a href="simulation.html" class="btn btn-teal btn-sm" data-i18n="simulation.cta">Начать симуляцию</a>
+          </div>
+        </div>
+
+        <!-- Saved professions -->
+        <div class="profile-section-card">
+          <div class="profile-section-title">⭐ <span data-i18n="profile.saved_title">Сохранённые профессии</span></div>
+          <div style="text-align:center;padding:32px;color:var(--text-light)">
+            <div style="font-size:36px;margin-bottom:10px">📌</div>
+            <div data-i18n="profile.no_saved">Ещё нет сохранённых профессий</div>
+            <div style="margin-top:16px">
+              <a href="map.html" class="btn btn-outline btn-sm" data-i18n="index.f2_title">Карта профессий</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script src="js/test.js"></script>
+<script>
+  function loadProfile() {
+    const name = localStorage.getItem('cq_name') || '';
+    const age  = localStorage.getItem('cq_age')  || '';
+    const city = localStorage.getItem('cq_city') || '';
+    const interests = localStorage.getItem('cq_interests') || '';
+    const type = localStorage.getItem('cq_mbti') || '';
+
+    document.getElementById('input-name').value = name;
+    document.getElementById('input-age').value  = age;
+    document.getElementById('input-city').value = city;
+    document.getElementById('input-interests').value = interests;
+
+    const initials = name ? name.charAt(0).toUpperCase() : '?';
+    document.getElementById('avatar-initials').textContent = initials;
+    document.getElementById('display-name').textContent = name || '—';
+    document.getElementById('sidebar-age').textContent  = age  || '—';
+    document.getElementById('sidebar-city').textContent = city || '—';
+
+    if (type) {
+      document.getElementById('profile-type-badge').textContent = type;
+      document.getElementById('sidebar-type').textContent = type;
+    }
+  }
+
+  function saveProfile() {
+    const name = document.getElementById('input-name').value.trim();
+    localStorage.setItem('cq_name', name);
+    localStorage.setItem('cq_age',  document.getElementById('input-age').value);
+    localStorage.setItem('cq_city', document.getElementById('input-city').value);
+    localStorage.setItem('cq_interests', document.getElementById('input-interests').value);
+    loadProfile();
+
+    const btn = document.querySelector('[onclick="saveProfile()"]');
+    const orig = btn.textContent;
+    btn.textContent = '✓ Сохранено';
+    btn.style.background = 'var(--teal)';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1800);
+  }
+
+  document.addEventListener('DOMContentLoaded', loadProfile);
+</script>
+</body>
+</html>

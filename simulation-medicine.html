@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Симуляция врача</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:#0a0a14;color:#fff;}
+
+    /* ══ ВИДЕО СТРАНИЦА ══ */
+    #video-page{
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:40px 20px;gap:20px;
+    }
+    #video-page .vp-back{
+      position:absolute;top:20px;left:20px;
+      color:rgba(255,255,255,0.4);font-size:13px;text-decoration:none;
+      background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);
+      border-radius:8px;padding:8px 14px;transition:all .2s;
+    }
+    #video-page .vp-back:hover{color:#fff;background:rgba(255,255,255,0.12);}
+    #video-page h2{font-size:26px;font-weight:800;text-align:center;}
+    #video-page p{font-size:14px;color:rgba(255,255,255,0.45);text-align:center;max-width:420px;line-height:1.6;}
+
+    /* Видео контейнер */
+    .video-container{
+      width:100%;max-width:780px;
+      background:#000;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 20px 60px rgba(0,0,0,0.7);
+      position:relative;
+    }
+    .video-container video{
+      width:100%;display:block;
+      max-height:440px;
+      background:#000;
+    }
+
+    /* Кнопки скорости */
+    .speed-controls{
+      display:flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.1);
+      border-radius:12px;padding:8px 16px;
+    }
+    .speed-label{font-size:12px;color:rgba(255,255,255,0.4);font-weight:600;margin-right:4px;}
+    .speed-btn{
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:8px;padding:6px 14px;
+      color:rgba(255,255,255,0.6);font-size:13px;font-weight:700;
+      cursor:pointer;font-family:inherit;transition:all .15s;
+    }
+    .speed-btn:hover{background:rgba(108,92,231,0.3);border-color:#a29bfe;color:#fff;}
+    .speed-btn.active{background:linear-gradient(135deg,#6c5ce7,#a29bfe);border-color:transparent;color:#fff;}
+
+    /* Кнопка попробовать */
+    .try-btn{
+      background:linear-gradient(135deg,#6c5ce7,#a29bfe);
+      border:none;border-radius:14px;padding:15px 36px;
+      color:#fff;font-size:16px;font-weight:700;
+      cursor:pointer;font-family:inherit;
+      transition:transform .15s;
+    }
+    .try-btn:hover{transform:translateY(-2px);}
+
+    /* ══ СИМУЛЯЦИЯ (скрыта по умолчанию) ══ */
+    #sim-page{display:none;position:fixed;inset:0;flex-direction:column;}
+    #sim-page.active{display:flex;}
+
+    /* === SCENE === */
+    .iso-scene{position:relative;flex:1;overflow:hidden;background:linear-gradient(180deg,#1a1a3e 0%,#2d2b5e 40%,#1e1e3a 40%,#252545 100%);}
+    .ceiling-glow{position:absolute;top:0;left:0;right:0;height:42%;background:linear-gradient(180deg,#1a1a4e 0%,#252568 60%,transparent 100%);}
+    .ceiling-tiles{position:absolute;top:0;left:0;right:0;height:42%;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.03) 0,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 60px),repeating-linear-gradient(90deg,rgba(255,255,255,0.03) 0,rgba(255,255,255,0.03) 1px,transparent 1px,transparent 80px);}
+    .oh-light{position:absolute;top:5%;display:flex;flex-direction:column;align-items:center;}
+    .oh-light-body{width:130px;height:12px;background:linear-gradient(180deg,#888,#aaa);border-radius:4px;}
+    .oh-light-glass{width:110px;height:8px;background:rgba(255,255,230,0.9);border-radius:2px;box-shadow:0 0 20px 8px rgba(255,255,180,0.4),0 0 60px 30px rgba(255,255,180,0.15);}
+    .oh-light-beam{width:180px;height:200px;background:linear-gradient(180deg,rgba(255,255,200,0.12),transparent);clip-path:polygon(15% 0,85% 0,100% 100%,0% 100%);}
+    .light1{left:25%;}.light2{left:55%;}
+    .iso-floor{position:absolute;bottom:0;left:0;right:0;height:42%;background:#1a1e2e;}
+    .iso-floor::before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(#1f2540 0% 25%,#252a48 0% 50%) 0 0/80px 80px;opacity:0.6;}
+    .iso-wall{position:absolute;top:0;left:0;right:0;bottom:42%;background:linear-gradient(180deg,#1e2040 0%,#252550 60%,#2a2860 100%);}
+    .iso-wall::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#3d3b70,#5a58a0,#3d3b70);box-shadow:0 0 20px rgba(100,100,200,0.4);}
+    .wall-cross{position:absolute;top:8%;display:flex;align-items:center;justify-content:center;}
+    .wall-cross::before{content:'✚';font-size:18px;color:rgba(162,155,254,0.25);}
+
+    .bed-iso{position:absolute;bottom:42%;left:42%;transform:translateX(-50%);}
+    .bed-frame{width:180px;height:80px;background:linear-gradient(135deg,#d4a870,#b8904e);border-radius:8px 8px 0 0;position:relative;box-shadow:8px 8px 0 #8a6030,0 4px 20px rgba(0,0,0,0.5);transform:perspective(600px) rotateX(15deg);}
+    .bed-mattress{position:absolute;top:6px;left:6px;right:6px;bottom:0;background:linear-gradient(180deg,#f5f5f5,#ddd);border-radius:6px 6px 0 0;}
+    .bed-pillow{position:absolute;top:6px;right:8px;width:50px;height:30px;background:linear-gradient(135deg,#fff,#eee);border-radius:8px;}
+    .bed-blanket{position:absolute;bottom:0;left:6px;right:60px;height:44px;background:linear-gradient(135deg,#4a90d9,#357abd);border-radius:0 0 0 6px;}
+    .bed-legs{position:absolute;top:100%;left:10px;display:flex;gap:148px;}
+    .bed-leg{width:10px;height:20px;background:#8a6030;}
+
+    .monitor-iso{position:absolute;left:8%;bottom:calc(42% + 10px);}
+    .mon-base-iso{width:60px;height:10px;background:#333;border-radius:4px;}
+    .mon-pole-iso{width:5px;height:60px;background:linear-gradient(180deg,#444,#555);margin:0 auto;}
+    .mon-head-iso{width:80px;height:54px;background:#111;border:2px solid #444;border-radius:6px;margin-left:-10px;position:relative;overflow:hidden;box-shadow:0 0 20px rgba(0,255,100,0.2);}
+    .mon-screen-iso{position:absolute;inset:4px;background:#001a00;border-radius:3px;overflow:hidden;}
+    .ecg-svg{position:absolute;top:0;left:0;width:200%;height:100%;animation:ecgScroll 2s linear infinite;}
+    @keyframes ecgScroll{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+    .iv-iso{position:absolute;left:20%;bottom:42%;}
+    .iv-pole-iso{width:5px;height:160px;background:linear-gradient(180deg,#c0c0c0,#a0a0a0);margin:0 auto;position:relative;}
+    .iv-cross{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:40px;height:5px;background:#b0b0b0;border-radius:2px;}
+    .iv-cross::after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg);width:40px;height:5px;background:#b0b0b0;border-radius:2px;}
+    .iv-bag-iso{position:absolute;top:-52px;left:50%;transform:translateX(-50%);width:36px;height:48px;background:rgba(150,210,240,0.85);border:1px solid rgba(100,180,220,0.6);border-radius:4px 4px 10px 10px;box-shadow:0 0 15px rgba(100,200,255,0.3);}
+    .iv-tube-iso{position:absolute;top:160px;left:50%;transform:translateX(-50%);width:2px;height:40px;background:rgba(200,200,200,0.6);}
+    .iv-wheels{display:flex;justify-content:space-between;margin-top:0;width:50px;margin-left:-23px;}
+    .iv-wheel{width:12px;height:12px;background:#555;border-radius:50%;}
+
+    .mri-iso{position:absolute;right:4%;bottom:42%;}
+    .mri-body-iso{width:160px;height:110px;background:linear-gradient(180deg,#e8e8e8,#c8c8c8);border-radius:10px;border:2px solid #aaa;position:relative;box-shadow:-6px 6px 0 #888,0 8px 30px rgba(0,0,0,0.5);}
+    .mri-ring{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:80px;background:linear-gradient(135deg,#1a1a3e,#0d0d28);border-radius:8px;box-shadow:inset 0 0 30px rgba(0,80,255,0.4);}
+    .mri-ring-glow{position:absolute;inset:8px;border-radius:4px;background:rgba(0,100,255,0.15);animation:mriPulse 2s ease-in-out infinite;}
+    @keyframes mriPulse{0%,100%{background:rgba(0,100,255,0.1);}50%{background:rgba(0,150,255,0.3);box-shadow:0 0 20px rgba(0,150,255,0.4);}}
+    .mri-table-iso{width:180px;height:14px;background:linear-gradient(180deg,#c0dce8,#a0c0d0);border-radius:4px;margin-top:-2px;border:1px solid #80b0c0;}
+    .mri-side{position:absolute;right:-8px;top:0;bottom:0;width:8px;background:linear-gradient(180deg,#999,#777);border-radius:0 10px 10px 0;}
+
+    .desk-iso{position:absolute;left:4%;bottom:42%;}
+    .desk-top-iso{width:120px;height:16px;background:linear-gradient(180deg,#c8a064,#b08040);border-radius:4px 4px 0 0;position:relative;}
+    .desk-side-iso{position:absolute;right:-10px;top:0;bottom:0;width:10px;background:linear-gradient(90deg,#9a6830,#7a5020);transform:skewY(-30deg);transform-origin:top right;}
+    .desk-body-iso{width:120px;height:60px;background:linear-gradient(180deg,#b08040,#9a6830);}
+    .desk-shadow-iso{width:130px;height:8px;background:rgba(0,0,0,0.4);border-radius:50%;filter:blur(4px);}
+    .desk-items-iso{position:absolute;top:-28px;left:6px;display:flex;gap:8px;align-items:flex-end;}
+    .desk-item-iso{font-size:20px;}
+
+    .window-iso{position:absolute;top:6%;right:14%;width:120px;height:140px;}
+    .window-frame{width:120px;height:140px;background:linear-gradient(135deg,#1a4a6e,#0d2840);border:10px solid #c49060;border-radius:4px;position:relative;box-shadow:inset 0 0 30px rgba(100,180,255,0.3);}
+    .window-cross-h{position:absolute;top:50%;left:0;right:0;height:6px;background:#c49060;transform:translateY(-50%);}
+    .window-cross-v{position:absolute;left:50%;top:0;bottom:0;width:6px;background:#c49060;transform:translateX(-50%);}
+    .window-sill{position:absolute;bottom:-18px;left:-14px;right:-14px;height:12px;background:linear-gradient(180deg,#d4a870,#b08040);border-radius:2px;}
+    .cloud{position:absolute;width:30px;height:12px;background:rgba(200,230,255,0.5);border-radius:20px;animation:cloudDrift 6s linear infinite;}
+    @keyframes cloudDrift{0%{transform:translateX(-40px);opacity:0;}30%{opacity:0.6;}70%{opacity:0.6;}100%{transform:translateX(140px);opacity:0;}}
+
+    .door-iso{position:absolute;bottom:42%;left:9%;width:72px;height:120px;}
+    .door-frame{width:72px;height:120px;background:linear-gradient(180deg,#c49060,#a87840);border:4px solid #906030;border-radius:4px 4px 0 0;position:relative;box-shadow:inset -10px 0 20px rgba(0,0,0,0.3);}
+    .door-panel1{position:absolute;top:8px;left:8px;right:8px;height:50px;border:2px solid rgba(255,255,255,0.1);border-radius:2px;}
+    .door-panel2{position:absolute;bottom:14px;left:8px;right:8px;height:40px;border:2px solid rgba(255,255,255,0.1);border-radius:2px;}
+    .door-knob-iso{position:absolute;right:10px;top:55%;width:10px;height:10px;background:radial-gradient(circle at 30% 30%,#ddd,#888);border-radius:50%;}
+
+    .patient-char{position:absolute;bottom:42%;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:20;animation:float3d 4s ease-in-out infinite;}
+    @keyframes float3d{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-8px);}}
+    .char-shadow{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:80px;height:16px;background:radial-gradient(ellipse,rgba(0,0,0,0.5),transparent);animation:shadowPulse 4s ease-in-out infinite;}
+    @keyframes shadowPulse{0%,100%{transform:translateX(-50%) scale(1);}50%{transform:translateX(-50%) scale(0.85);}}
+    .patient-svg{width:160px;height:260px;filter:drop-shadow(0 30px 20px rgba(0,0,0,0.6)) drop-shadow(0 0 40px rgba(108,92,231,0.2));}
+
+    .speech-box{position:absolute;bottom:calc(42% + 280px);left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.97);border-radius:20px;padding:14px 18px;max-width:380px;width:82vw;box-shadow:0 8px 40px rgba(0,0,0,0.6);display:none;z-index:25;animation:popIn .3s cubic-bezier(0.34,1.56,0.64,1);}
+    .speech-box.show{display:block;}
+    .speech-box::after{content:'';position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:rgba(255,255,255,0.97);}
+    .speech-name{font-size:10px;font-weight:700;color:#6c5ce7;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;}
+    .speech-msg{font-size:13px;color:#1a1a2e;line-height:1.6;font-weight:500;}
+    @keyframes popIn{from{transform:translateX(-50%) scale(.8) translateY(10px);opacity:0;}to{transform:translateX(-50%) scale(1) translateY(0);opacity:1;}}
+
+    .typing-box{position:absolute;bottom:calc(42% + 280px);left:50%;transform:translateX(-50%);background:rgba(30,30,50,0.95);border:1px solid rgba(108,92,231,0.3);border-radius:99px;padding:12px 20px;display:none;z-index:25;}
+    .typing-box.show{display:flex;gap:5px;align-items:center;}
+    .td{width:8px;height:8px;border-radius:50%;background:#a29bfe;animation:tdb 1.2s infinite;}
+    .td:nth-child(2){animation-delay:.2s;}.td:nth-child(3){animation-delay:.4s;}
+    @keyframes tdb{0%,60%,100%{transform:translateY(0);opacity:.3;}30%{transform:translateY(-7px);opacity:1;}}
+
+    .hud{position:absolute;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(5,5,20,0.8);backdrop-filter:blur(20px);border-bottom:1px solid rgba(108,92,231,0.2);}
+    .hud-back{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:7px 14px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+    .hud-mid{text-align:center;}
+    .hud-name{font-size:14px;font-weight:700;color:#fff;}
+    .hud-role{font-size:11px;color:rgba(255,255,255,0.4);}
+    .hud-badge{background:rgba(108,92,231,0.2);border:1px solid rgba(162,155,254,0.3);border-radius:8px;padding:6px 12px;font-size:11px;color:#a29bfe;font-weight:600;}
+
+    .vitals{position:absolute;top:60px;right:12px;z-index:35;display:none;flex-direction:column;gap:6px;}
+    .vitals.active{display:flex;}
+    .vital-card{background:rgba(10,10,30,0.85);border:1px solid rgba(108,92,231,0.2);border-radius:10px;padding:6px 12px;font-size:11px;}
+    .vital-label{color:rgba(255,255,255,0.35);font-weight:600;letter-spacing:.4px;}
+    .vital-val{color:#a29bfe;font-size:14px;font-weight:700;margin-top:1px;}
+    .vital-val.red{color:#ff7675;}.vital-val.green{color:#00cda8;}
+    @keyframes vitalPulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+    .vital-val.pulsing{animation:vitalPulse 1.5s ease-in-out infinite;}
+
+    .bottom-ui{position:absolute;bottom:0;left:0;right:0;z-index:40;background:rgba(8,8,22,0.95);backdrop-filter:blur(24px);border-top:1px solid rgba(108,92,231,0.15);padding:10px 14px 14px;}
+    .quick-row{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;}
+    .quick-row::-webkit-scrollbar{display:none;}
+    .qb{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:99px;padding:6px 12px;color:rgba(255,255,255,0.7);font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;transition:all .15s;flex-shrink:0;}
+    .qb:hover{background:rgba(108,92,231,0.3);border-color:#a29bfe;color:#fff;}
+    .qb.g{background:rgba(0,184,148,0.1);border-color:rgba(0,184,148,0.3);color:#00cda8;}
+    .doc-label{font-size:10px;color:rgba(255,255,255,0.2);margin-bottom:6px;font-weight:600;letter-spacing:.5px;}
+    .inp-row{display:flex;gap:8px;}
+    .doc-inp{flex:1;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 14px;color:#fff;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s;}
+    .doc-inp::placeholder{color:rgba(255,255,255,0.2);}
+    .doc-inp:focus{border-color:#a29bfe;}
+    .doc-send{background:linear-gradient(135deg,#6c5ce7,#a29bfe);border:none;border-radius:12px;padding:10px 18px;color:#fff;font-size:16px;cursor:pointer;}
+    .doc-send:disabled{opacity:.4;cursor:not-allowed;}
+
+    .result-screen{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(30px);z-index:200;align-items:center;justify-content:center;padding:24px;}
+    .result-screen.show{display:flex;}
+    .result-box{background:linear-gradient(135deg,#12122a,#1a1a38);border:1px solid rgba(255,255,255,0.07);border-radius:24px;padding:40px 32px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 80px rgba(108,92,231,0.2);}
+    .r-em{font-size:56px;margin-bottom:12px;}
+    .r-sc{font-size:52px;font-weight:800;background:linear-gradient(135deg,#6c5ce7,#a29bfe);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;}
+    .r-tt{font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;}
+    .r-ds{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:14px;}
+    .r-dg{background:rgba(0,184,148,0.1);border:1px solid rgba(0,184,148,0.2);border-radius:10px;padding:12px 16px;font-size:13px;color:#00cda8;font-weight:600;margin-bottom:22px;}
+    .r-bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+    .rb1{background:linear-gradient(135deg,#6c5ce7,#a29bfe);border:none;border-radius:12px;padding:12px 22px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;}
+    .rb2{background:transparent;border:1.5px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 22px;color:rgba(255,255,255,0.75);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none;display:inline-block;}
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     СТРАНИЦА С ВИДЕО
+══════════════════════════════════ -->
+<div id="video-page">
+  <a href="simulation.html" class="vp-back">← Профессии</a>
+
+  <div style="font-size:48px;">🏥</div>
+  <h2>Симуляция врача</h2>
+  <p>Посмотри как работает симуляция, пока у нас идет разработка по симуляцией</p>
+
+  <!-- ВИДЕО БЛОК -->
+  <div class="video-container">
+    <!--
+    ════════════════════════════════════════════════════════
+    ИНСТРУКЦИЯ — КАК ВСТАВИТЬ ВИДЕО:
+
+    ВАРИАНТ А — если видео файл (mp4):
+      1. Положи файл в папку careerquest (например: myvideo.mp4)
+      2. В теге <source> ниже замени  ВАШ_ФАЙЛ.mp4  на имя файла
+      3. Раскомментируй тег video (убери  и )
+
+    ВАРИАНТ Б — если видео на YouTube:
+      1. Из ссылки youtube.com/watch?v=ХХХХХ скопируй ХХХХХ
+      2. В теге iframe замени  YOUTUBE_ID  на этот код
+      3. Раскомментируй тег iframe (убери  и )
+      4. Закомментируй тег video
+    ════════════════════════════════════════════════════════
+    -->
+
+    <!-- ВАРИАНТ А: mp4 файл — раскомментируй это -->
+    <video id="mainVideo" controls style="width:100%;display:block;background:#000;">
+      <source src="doctor-sim.mp4/video_2026-05-24_10-07-18.mp4" type="video/mp4">
+      Браузер не поддерживает видео.
+    </video>
+
+    <!-- ВАРИАНТ Б: YouTube — раскомментируй это и закомментируй video выше
+    <iframe id="mainVideo"
+      src="https://www.youtube.com/embed/YOUTUBE_ID"
+      style="width:100%;aspect-ratio:16/9;border:none;display:block;"
+      allowfullscreen>
+    </iframe>
+    -->
+  </div>
+
+  <!-- КНОПКИ СКОРОСТИ — только для mp4, не работает с YouTube -->
+  <div class="speed-controls" id="speedControls">
+    <span class="speed-label">Скорость:</span>
+    <button class="speed-btn active" onclick="setSpeed(1, this)">1×</button>
+    <button class="speed-btn" onclick="setSpeed(1.5, this)">1.5×</button>
+    <button class="speed-btn" onclick="setSpeed(2, this)">2×</button>
+  </div>
+
+
+
+
+<!-- ══════════════════════════════════
+     СИМУЛЯЦИЯ
+══════════════════════════════════ -->
+<div id="sim-page">
+  <div class="iso-scene">
+    <div class="ceiling-glow"></div>
+    <div class="ceiling-tiles"></div>
+    <div class="iso-wall"></div>
+    <div class="iso-floor"></div>
+    <div class="oh-light light1"><div class="oh-light-body"></div><div class="oh-light-glass"></div><div class="oh-light-beam"></div></div>
+    <div class="oh-light light2"><div class="oh-light-body"></div><div class="oh-light-glass"></div><div class="oh-light-beam"></div></div>
+    <div class="wall-cross" style="left:5%;"></div><div class="wall-cross" style="left:35%;"></div><div class="wall-cross" style="left:65%;"></div>
+
+    <div class="window-iso"><div class="window-frame" style="overflow:hidden;"><div class="window-cross-h"></div><div class="window-cross-v"></div><div class="cloud" style="top:20%;animation-delay:0s;"></div><div class="cloud" style="top:50%;animation-delay:2s;width:20px;height:8px;"></div></div><div class="window-sill"></div></div>
+    <div class="door-iso"><div class="door-frame"><div class="door-panel1"></div><div class="door-panel2"></div><div class="door-knob-iso"></div></div></div>
+    <div class="desk-iso"><div style="position:relative;"><div class="desk-items-iso"><span class="desk-item-iso">🩺</span><span class="desk-item-iso">📋</span><span class="desk-item-iso">💊</span></div><div class="desk-top-iso"><div class="desk-side-iso"></div></div><div class="desk-body-iso"></div></div><div class="desk-shadow-iso"></div></div>
+    <div class="monitor-iso"><div class="mon-head-iso"><div class="mon-screen-iso"><svg class="ecg-svg" viewBox="0 0 160 46" xmlns="http://www.w3.org/2000/svg"><polyline points="0,23 20,23 25,23 28,5 31,40 34,23 54,23 59,23 62,5 65,40 68,23 88,23 93,23 96,5 99,40 102,23 122,23 127,23 130,5 133,40 136,23 156,23" fill="none" stroke="#00ff88" stroke-width="1.5" stroke-linecap="round"/></svg></div></div><div class="mon-pole-iso"></div><div class="mon-base-iso"></div></div>
+    <div class="iv-iso"><div class="iv-bag-iso"></div><div class="iv-pole-iso"><div class="iv-cross"></div></div><div class="iv-tube-iso"></div><div class="iv-wheels"><div class="iv-wheel"></div><div class="iv-wheel"></div></div></div>
+    <div class="bed-iso"><div class="bed-frame"><div class="bed-mattress"></div><div class="bed-pillow"></div><div class="bed-blanket"></div></div><div class="bed-legs"><div class="bed-leg"></div><div class="bed-leg"></div></div></div>
+    <div class="mri-iso"><div class="mri-body-iso"><div class="mri-ring"><div class="mri-ring-glow"></div></div><div class="mri-side"></div></div><div class="mri-table-iso"></div></div>
+
+    <div class="vitals" id="vitals">
+      <div class="vital-card"><div class="vital-label">ЧСС</div><div class="vital-val red pulsing" id="v-hr">—</div></div>
+      <div class="vital-card"><div class="vital-label">АД</div><div class="vital-val" id="v-bp">—</div></div>
+      <div class="vital-card"><div class="vital-label">t°</div><div class="vital-val green" id="v-temp">—</div></div>
+    </div>
+
+    <div class="hud">
+      <button class="hud-back" onclick="goBack()">← Выйти</button>
+      <div class="hud-mid"><div class="hud-name" id="hud-name">—</div><div class="hud-role" id="hud-role">—</div></div>
+      <div class="hud-badge" id="hud-badge">❓ Выясни симптомы</div>
+    </div>
+
+    <div class="typing-box" id="typing-box"><div class="td"></div><div class="td"></div><div class="td"></div></div>
+    <div class="speech-box" id="speech-box"><div class="speech-name" id="speech-name"></div><div class="speech-msg" id="speech-msg"></div></div>
+
+    <div class="patient-char" id="patient-char">
+      <div class="char-shadow"></div>
+      <svg class="patient-svg" viewBox="0 0 160 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="skinG" cx="45%" cy="35%"><stop offset="0%" stop-color="#fde3c4"/><stop offset="100%" stop-color="#e8b88a"/></radialGradient>
+          <radialGradient id="shirtG" cx="30%" cy="30%"><stop offset="0%" stop-color="#c0e0f8"/><stop offset="100%" stop-color="#7ab8e0"/></radialGradient>
+          <linearGradient id="legG" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#5a6378"/><stop offset="100%" stop-color="#3a4358"/></linearGradient>
+        </defs>
+        <ellipse cx="80" cy="278" rx="52" ry="7" fill="rgba(0,0,0,0.35)"/>
+        <rect x="55" y="205" width="22" height="68" rx="10" fill="url(#legG)"/>
+        <rect x="83" y="205" width="22" height="68" rx="10" fill="#3a4358"/>
+        <ellipse cx="66" cy="272" rx="18" ry="9" fill="#1a202c"/>
+        <ellipse cx="94" cy="272" rx="18" ry="9" fill="#1a202c"/>
+        <rect x="42" y="118" width="76" height="96" rx="14" fill="url(#shirtG)"/>
+        <rect x="42" y="118" width="20" height="96" rx="14" fill="rgba(0,0,0,0.08)"/>
+        <rect x="54" y="128" width="20" height="16" rx="3" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+        <line x1="42" y1="140" x2="118" y2="140" stroke="rgba(100,170,210,0.35)" stroke-width="2"/>
+        <line x1="42" y1="158" x2="118" y2="158" stroke="rgba(100,170,210,0.35)" stroke-width="2"/>
+        <line x1="42" y1="176" x2="118" y2="176" stroke="rgba(100,170,210,0.35)" stroke-width="2"/>
+        <rect x="16" y="122" width="28" height="64" rx="13" fill="url(#skinG)"/>
+        <rect x="116" y="122" width="28" height="64" rx="13" fill="#e8b88a"/>
+        <ellipse cx="30" cy="190" rx="15" ry="11" fill="url(#skinG)"/>
+        <ellipse cx="130" cy="190" rx="15" ry="11" fill="#e8b88a"/>
+        <rect x="68" y="98" width="24" height="28" rx="9" fill="url(#skinG)"/>
+        <ellipse cx="80" cy="76" rx="44" ry="50" fill="url(#skinG)"/>
+        <ellipse cx="36" cy="78" rx="9" ry="13" fill="#e0a870"/>
+        <ellipse cx="124" cy="78" rx="9" ry="13" fill="#e0a870"/>
+        <ellipse cx="80" cy="36" rx="44" ry="28" fill="#2d1f14"/>
+        <rect x="36" y="36" width="88" height="18" fill="#2d1f14"/>
+        <ellipse cx="65" cy="74" rx="9" ry="10" fill="white"/>
+        <ellipse cx="95" cy="74" rx="9" ry="10" fill="white"/>
+        <circle cx="67" cy="75" r="6" fill="#4a3520"/>
+        <circle cx="97" cy="75" r="6" fill="#4a3520"/>
+        <circle cx="67" cy="75" r="3.5" fill="#1a0a00"/>
+        <circle cx="97" cy="75" r="3.5" fill="#1a0a00"/>
+        <circle cx="69" cy="73" r="1.8" fill="white"/>
+        <circle cx="99" cy="73" r="1.8" fill="white"/>
+        <path d="M56 62 Q65 57 74 62" stroke="#2d1f14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M86 62 Q95 57 104 62" stroke="#2d1f14" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <path d="M77 86 Q80 94 83 86" stroke="#c47850" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path id="mouth-path" d="M68 100 Q80 108 92 100" stroke="#c05a50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="bottom-ui">
+      <div class="quick-row">
+        <button class="qb" onclick="ask('Где у вас болит?')">📍 Где болит?</button>
+        <button class="qb" onclick="ask('Как давно началось?')">⏰ Как давно?</button>
+        <button class="qb" onclick="ask('Какая у вас температура?')">🌡️ Температура?</button>
+        <button class="qb" onclick="ask('Есть тошнота или рвота?')">🤢 Тошнота?</button>
+        <button class="qb" onclick="ask('Принимаете какие-то лекарства?')">💊 Лекарства?</button>
+        <button class="qb" onclick="ask('Есть аллергии?')">⚠️ Аллергии?</button>
+        <button class="qb" onclick="ask('Как вы питаетесь?')">🍽️ Питание?</button>
+        <button class="qb" onclick="ask('Были сильные стрессы?')">😰 Стресс?</button>
+        <button class="qb" onclick="ask('Есть другие симптомы?')">🔍 Другое?</button>
+        <button class="qb g" onclick="ask('Я готов поставить диагноз.')">✅ Диагноз</button>
+      </div>
+      <div class="doc-label">👨‍⚕️ ВЫ — ДОКТОР</div>
+      <div class="inp-row">
+        <input class="doc-inp" id="doc-inp" placeholder="Задайте вопрос пациенту..." onkeydown="if(event.key==='Enter')send()"/>
+        <button class="doc-send" id="send-btn" onclick="send()">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="result-screen" id="result-screen">
+  <div class="result-box">
+    <div class="r-em" id="r-em"></div>
+    <div class="r-sc" id="r-sc"></div>
+    <div class="r-tt" id="r-tt"></div>
+    <div class="r-ds" id="r-ds"></div>
+    <div class="r-dg" id="r-dg"></div>
+    <div class="r-bts">
+      <button class="rb1" onclick="goBack()">🔄 Попробовать снова</button>
+      <a href="simulation.html" class="rb2">← Профессии</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Скорость видео ──
+function setSpeed(speed, btn) {
+  const video = document.getElementById('mainVideo');
+  if (video && video.tagName === 'VIDEO') {
+    video.playbackRate = speed;
+  }
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Запуск симуляции ──
+const CASES = {
+  stomach:{name:"Aziz Karimov",role:"35 лет, офисный работник",diagnosis:"Острый гастрит",vitals:{hr:"88 уд/мин",bp:"125/82",temp:"36.6°"},
+    opening:"Здравствуйте, доктор... *морщится* У меня очень болит живот, уже второй день терплю...",
+    system:`Ты — пациент Aziz Karimov, 35 лет, офисный работник в Ташкенте. У тебя острый гастрит. Симптомы: острая боль в верхней части живота под рёбрами, тошнота, изжога после еды. Причины: ел фастфуд 2 дня, много кофе, стрессы на работе. Температура 36.6. Нет аллергий. ПРАВИЛА: Отвечай КОРОТКО — 2-3 предложения. Добавляй физические действия в *звёздочках*. Говори на языке доктора.`},
+  heart:{name:"Nodira Yusupova",role:"52 года, учительница",diagnosis:"Стенокардия напряжения",vitals:{hr:"96 уд/мин",bp:"150/90",temp:"36.7°"},
+    opening:"Доктор... *прижимает руку к груди* Мне очень страшно. Сердце болит когда хожу. Боюсь что инфаркт...",
+    system:`Ты — пациент Nodira, 52 года, учительница. У тебя стенокардия. Симптомы: давящая боль в груди при нагрузке, одышка. Давление 150/90. Лишний вес. Принимаешь Лизиноприл. ПРАВИЛА: Отвечай КОРОТКО. Говори с тревогой и страхом. Действия в *звёздочках*.`},
+  head:{name:"Jasur Toshmatov",role:"22 года, студент ТАТУ",diagnosis:"Мигрень от стресса",vitals:{hr:"72 уд/мин",bp:"118/75",temp:"36.5°"},
+    opening:"*держится за голову* Доктор, голова раскалывается... Уже 2 дня, сессия а я не могу учиться...",
+    system:`Ты — Jasur, 22 года, студент. У тебя мигрень от стресса. Симптомы: боль с левой стороны головы, чувствительность к свету, тошнота. Мало спишь, много энергетиков. ПРАВИЛА: Отвечай КОРОТКО. Говори как уставший студент. Действия в *звёздочках*.`},
+  child:{name:"Мама Малики",role:"Дочка 7 лет с температурой",diagnosis:"ОРВИ начальная стадия",vitals:{hr:"—",bp:"—",temp:"38.2°"},
+    opening:"*переживает* Доктор, моя Малика заболела вчера. Температура 38.2, очень беспокоюсь...",
+    system:`Ты — мама 7-летней Малики. У дочки ОРВИ. Температура 38.2, насморк, кашель, не ест. В классе другие дети тоже болеют. Дала Парацетамол — помогло на 4 часа. Аллергий нет. ПРАВИЛА: Отвечай КОРОТКО. Говори как беспокоящаяся мама. Действия в *звёздочках*.`}
+};
+
+let sel='heart', hist=[], cnt=0, busy=false, talkTimer=null;
+
+function startSim() {
+  document.getElementById('video-page').style.display = 'none';
+  document.getElementById('sim-page').classList.add('active');
+  const c = CASES[sel];
+  hist=[]; cnt=0;
+  document.getElementById('hud-name').textContent = c.name;
+  document.getElementById('hud-role').textContent = c.role;
+  document.getElementById('speech-name').textContent = c.name;
+  document.getElementById('v-hr').textContent = c.vitals.hr;
+  document.getElementById('v-bp').textContent = c.vitals.bp;
+  document.getElementById('v-temp').textContent = c.vitals.temp;
+  document.getElementById('vitals').classList.add('active');
+  setTimeout(() => speak(c.opening), 700);
+}
+
+function goBack() {
+  document.getElementById('sim-page').classList.remove('active');
+  document.getElementById('result-screen').classList.remove('show');
+  document.getElementById('speech-box').classList.remove('show');
+  document.getElementById('vitals').classList.remove('active');
+  document.getElementById('video-page').style.display = 'flex';
+  animateMouth(false);
+}
+
+function animateMouth(t) {
+  const m = document.getElementById('mouth-path');
+  if (t) {
+    clearInterval(talkTimer);
+    talkTimer = setInterval(() => {
+      const o = Math.random() > .5;
+      m.setAttribute('d', o ? 'M68 100 Q80 114 92 100' : 'M68 100 Q80 106 92 100');
+    }, 120);
+  } else {
+    clearInterval(talkTimer);
+    m.setAttribute('d', 'M68 100 Q80 108 92 100');
+  }
+}
+
+function speak(text) {
+  const box = document.getElementById('speech-box');
+  box.classList.remove('show');
+  animateMouth(true);
+  setTimeout(() => {
+    document.getElementById('speech-msg').textContent = text;
+    box.classList.add('show');
+    setTimeout(() => animateMouth(false), Math.min(text.length * 60, 6000));
+  }, 150);
+}
+
+function showTyping() { document.getElementById('speech-box').classList.remove('show'); document.getElementById('typing-box').classList.add('show'); animateMouth(true); }
+function hideTyping() { document.getElementById('typing-box').classList.remove('show'); }
+async function ask(q) { document.getElementById('doc-inp').value = q; await send(); }
+
+async function send() {
+  const inp = document.getElementById('doc-inp');
+  const txt = inp.value.trim();
+  if (!txt || busy) return;
+  inp.value = ''; busy = true;
+  document.getElementById('send-btn').disabled = true;
+  cnt++;
+  hist.push({role:'user', content:txt});
+  if (cnt >= 4) document.getElementById('hud-badge').textContent = '💡 Думай о диагнозе';
+  if (cnt >= 7) document.getElementById('hud-badge').textContent = '✅ Готов к диагнозу?';
+  showTyping();
+  try {
+    const res = await fetch('/.netlify/functions/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({system:CASES[sel].system, messages:hist})});
+    const data = await res.json();
+    const reply = data.content[0].text;
+    hist.push({role:'assistant', content:reply});
+    hideTyping(); speak(reply);
+    if (txt.toLowerCase().includes('диагноз') || cnt >= 10) setTimeout(showResult, 2800);
+  } catch(e) { hideTyping(); speak('Простите доктор, не расслышал...'); }
+  busy = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+function showResult() {
+  animateMouth(false);
+  const score = Math.min(96, 50 + cnt * 6);
+  let em, tt, ds;
+  if (score >= 85) { em='🏆'; tt='Отличный диагност!'; ds='Ты системно задавал вопросы. У тебя есть задатки настоящего врача!'; }
+  else if (score >= 70) { em='👍'; tt='Хорошая работа!'; ds='Ты справился неплохо. С практикой станешь отличным диагностом!'; }
+  else { em='📚'; tt='Продолжай учиться!'; ds='Медицина требует много знаний. Попробуй ещё раз!'; }
+  document.getElementById('r-em').textContent = em;
+  document.getElementById('r-sc').textContent = score + '%';
+  document.getElementById('r-tt').textContent = tt;
+  document.getElementById('r-ds').textContent = ds;
+  document.getElementById('r-dg').textContent = '✅ Правильный диагноз: ' + CASES[sel].diagnosis;
+  document.getElementById('result-screen').classList.add('show');
+}
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Стоимость ошибки</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="cost">
+<div id="nav-placeholder"></div>
+
+<div class="cost-page">
+  <div class="container">
+
+    <div class="cost-hero">
+      <div class="badge" style="background:rgba(253,121,168,0.15);color:#e84393;margin-bottom:16px">⚠️ Важно знать</div>
+      <h1 class="section-title" style="font-size:44px">
+        <span data-i18n="cost.title">Стоимость ошибки</span>
+      </h1>
+      <p style="font-size:18px;color:var(--text-mid);max-width:500px;margin:12px auto 0" data-i18n="cost.subtitle">Сколько стоит выбрать не ту профессию?</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="cost-grid">
+      <div class="cost-card">
+        <div class="cost-num" data-i18n="cost.c1_num">4 года</div>
+        <div class="cost-label" data-i18n="cost.c1_label">Потраченного времени</div>
+        <div class="cost-desc" data-i18n="cost.c1_desc">Средний срок обучения по ненужной специальности</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-num" data-i18n="cost.c2_num">88 млн</div>
+        <div class="cost-label" data-i18n="cost.c2_label">Сум на обучение</div>
+        <div class="cost-desc" data-i18n="cost.c2_desc">Средняя стоимость 4 лет контрактного обучения</div>
+      </div>
+      <div class="cost-card">
+        <div class="cost-num" data-i18n="cost.c3_num">144 млн</div>
+        <div class="cost-label" data-i18n="cost.c3_label">Упущенный доход</div>
+        <div class="cost-desc" data-i18n="cost.c3_desc">Сколько можно было заработать за 4 года в правильной сфере</div>
+      </div>
+    </div>
+
+    <!-- Calculator -->
+    <div class="calc-section">
+      <h2 class="calc-title" data-i18n="cost.calc_title">Посчитай свои риски</h2>
+      <p class="calc-sub" data-i18n="cost.calc_sub">Выбери профессию, которую рассматриваешь, и узнай стоимость ошибки.</p>
+      <div class="calc-grid">
+        <div class="calc-left">
+          <label class="input-label" data-i18n="cost.select_prof">Профессия</label>
+          <select class="select-field" id="prof-select" onchange="calcCost()">
+            <option value="">— Выберите профессию —</option>
+            <option value="it">IT / Разработчик</option>
+            <option value="medicine">Медицина / Врач</option>
+            <option value="law">Юриспруденция</option>
+            <option value="economics">Экономика / Финансы</option>
+            <option value="engineering">Инженерия</option>
+            <option value="design">Дизайн / Творческое</option>
+            <option value="management">Менеджмент</option>
+          </select>
+          <label class="input-label" style="margin-top:4px">Количество лет обучения</label>
+          <select class="select-field" id="years-select" onchange="calcCost()">
+            <option value="4">4 года</option>
+            <option value="5">5 лет</option>
+            <option value="6">6 лет</option>
+          </select>
+          <div style="background:var(--bg);border-radius:var(--radius-sm);padding:16px;margin-top:8px;border:1px solid var(--border)">
+            <div style="font-size:13px;color:var(--text-mid);line-height:1.6">
+              💡 Это примерный расчёт на основе средних данных по Узбекистану за 2025–2026 год.
+            </div>
+          </div>
+        </div>
+        <div class="calc-result" id="calc-result">
+          <div style="font-size:16px;font-weight:700;opacity:0.6;text-align:center;padding:20px 0">
+            ← Выбери профессию для расчёта
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;margin-top:60px;padding:48px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:24px;color:#fff">
+      <div style="font-size:32px;margin-bottom:16px">🎯</div>
+      <h2 style="font-size:28px;font-weight:800;margin-bottom:10px">Не рискуй. Исследуй сначала.</h2>
+      <p style="opacity:0.85;margin-bottom:28px;max-width:440px;margin-left:auto;margin-right:auto">Пройди тест личности и попробуй профессии через симуляцию — до того, как подать документы.</p>
+      <a href="register.html" class="btn" style="background:#fff;color:var(--primary);font-weight:700">Пройти тест →</a>
+    </div>
+
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script>
+const PROF_DATA = {
+  it:          { tuition: 22000000, avg_salary: 8000000 },
+  medicine:    { tuition: 28000000, avg_salary: 7000000 },
+  law:         { tuition: 20000000, avg_salary: 5500000 },
+  economics:   { tuition: 18000000, avg_salary: 5000000 },
+  engineering: { tuition: 20000000, avg_salary: 6000000 },
+  design:      { tuition: 16000000, avg_salary: 5000000 },
+  management:  { tuition: 18000000, avg_salary: 5500000 },
+};
+
+function fmt(n) {
+  return n.toLocaleString('ru-RU') + ' сум';
+}
+
+function calcCost() {
+  const prof = document.getElementById('prof-select').value;
+  const years = parseInt(document.getElementById('years-select').value);
+  const el = document.getElementById('calc-result');
+  if (!prof) { el.innerHTML = '<div style="font-size:16px;font-weight:700;opacity:0.6;text-align:center;padding:20px 0">← Выбери профессию для расчёта</div>'; return; }
+
+  const d = PROF_DATA[prof];
+  const tuition = d.tuition * years;
+  const lostIncome = d.avg_salary * 12 * years;
+  const opportunity = Math.round(lostIncome * 0.4);
+  const total = tuition + lostIncome + opportunity;
+
+  el.innerHTML = `
+    <div class="calc-result-row"><span class="calc-result-label">Стоимость обучения</span><span class="calc-result-val">${fmt(tuition)}</span></div>
+    <div class="calc-result-row"><span class="calc-result-label">Упущенный доход</span><span class="calc-result-val">${fmt(lostIncome)}</span></div>
+    <div class="calc-result-row"><span class="calc-result-label">Альтернативные расходы</span><span class="calc-result-val">${fmt(opportunity)}</span></div>
+    <div class="calc-result-row calc-result-total">
+      <span class="calc-result-label">💸 Итого риск</span>
+      <span class="calc-result-val">${fmt(total)}</span>
+    </div>`;
+}
+</script>
+</body>
+</html>

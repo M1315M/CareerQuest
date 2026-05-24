@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Симуляции профессий</title>
+  <link rel="stylesheet" href="css/style.css"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:#f5f6fa;min-height:100vh;color:#1a1a2e;}
+
+    .sim-hero{text-align:center;padding:80px 20px 48px;}
+    .sim-hero-badge{display:inline-block;background:rgba(108,92,231,0.1);border:1px solid rgba(108,92,231,0.25);border-radius:99px;padding:6px 16px;font-size:12px;color:#6c5ce7;font-weight:700;letter-spacing:.5px;margin-bottom:20px;}
+    .sim-hero h1{font-size:clamp(28px,5vw,52px);font-weight:800;line-height:1.15;letter-spacing:-1px;margin-bottom:14px;color:#1a1a2e;}
+    .sim-hero h1 .hl{background:linear-gradient(135deg,#6c5ce7,#a29bfe);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .sim-hero p{font-size:16px;color:#636e72;max-width:480px;margin:0 auto;line-height:1.7;}
+
+    .sim-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:1200px;margin:0 auto;padding:0 24px 100px;}
+
+    .sim-card{position:relative;border-radius:20px;padding:32px 26px;text-decoration:none;color:#1a1a2e;background:#fff;border:1.5px solid #e8eaf0;box-shadow:0 4px 20px rgba(0,0,0,0.06);transition:transform .25s,box-shadow .25s;display:block;overflow:hidden;}
+    .sim-card.available:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(108,92,231,0.15);border-color:#a29bfe;}
+    .sim-card.available:hover .card-arrow{transform:translateX(6px);}
+    .sim-card.coming{cursor:default;opacity:.7;}
+
+    .sim-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:20px 20px 0 0;}
+    .sim-card.medicine::before{background:linear-gradient(90deg,#6c5ce7,#a29bfe);}
+    .sim-card.it::before{background:linear-gradient(90deg,#00b4d8,#74d7f7);}
+    .sim-card.business::before{background:linear-gradient(90deg,#f9ca24,#f0932b);}
+    .sim-card.creative::before{background:linear-gradient(90deg,#e056fd,#ff79c6);}
+    .sim-card.law::before{background:linear-gradient(90deg,#2d3436,#636e72);}
+    .sim-card.teach::before{background:linear-gradient(90deg,#00b894,#55efc4);}
+    .sim-card.engineer::before{background:linear-gradient(90deg,#e17055,#fab1a0);}
+    .sim-card.chef::before{background:linear-gradient(90deg,#fd79a8,#ff7675);}
+    .sim-card.journalist::before{background:linear-gradient(90deg,#0984e3,#74b9ff);}
+    .sim-card.psycho::before{background:linear-gradient(90deg,#a29bfe,#fd79a8);}
+    .sim-card.architect::before{background:linear-gradient(90deg,#fdcb6e,#e17055);}
+
+    .card-icon-wrap{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:18px;}
+    .medicine .card-icon-wrap{background:rgba(108,92,231,0.1);}
+    .it .card-icon-wrap{background:rgba(0,180,216,0.1);}
+    .business .card-icon-wrap{background:rgba(249,202,36,0.15);}
+    .creative .card-icon-wrap{background:rgba(224,86,253,0.1);}
+    .law .card-icon-wrap{background:rgba(45,52,54,0.08);}
+    .teach .card-icon-wrap{background:rgba(0,184,148,0.1);}
+    .engineer .card-icon-wrap{background:rgba(225,112,85,0.1);}
+    .chef .card-icon-wrap{background:rgba(253,121,168,0.1);}
+    .journalist .card-icon-wrap{background:rgba(9,132,227,0.1);}
+    .psycho .card-icon-wrap{background:rgba(162,155,254,0.1);}
+    .architect .card-icon-wrap{background:rgba(253,203,110,0.15);}
+
+    .card-tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;border-radius:99px;padding:4px 10px;margin-bottom:10px;}
+    .medicine .card-tag{background:rgba(108,92,231,0.1);color:#6c5ce7;}
+    .it .card-tag{background:rgba(0,180,216,0.1);color:#00b4d8;}
+    .business .card-tag{background:rgba(249,202,36,0.15);color:#d4a017;}
+    .creative .card-tag{background:rgba(224,86,253,0.1);color:#c535e8;}
+    .law .card-tag{background:rgba(45,52,54,0.08);color:#2d3436;}
+    .teach .card-tag{background:rgba(0,184,148,0.1);color:#00b894;}
+    .engineer .card-tag{background:rgba(225,112,85,0.1);color:#e17055;}
+    .chef .card-tag{background:rgba(253,121,168,0.1);color:#fd79a8;}
+    .journalist .card-tag{background:rgba(9,132,227,0.1);color:#0984e3;}
+    .psycho .card-tag{background:rgba(162,155,254,0.1);color:#6c5ce7;}
+    .architect .card-tag{background:rgba(253,203,110,0.15);color:#d4a017;}
+
+    .card-title{font-size:22px;font-weight:800;margin-bottom:8px;color:#1a1a2e;}
+    .card-desc{font-size:13px;color:#636e72;line-height:1.65;margin-bottom:18px;}
+
+    .card-sims{display:flex;flex-direction:column;gap:7px;margin-bottom:22px;}
+    .card-sim-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#636e72;}
+    .card-sim-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .medicine .card-sim-dot{background:#6c5ce7;}
+    .it .card-sim-dot{background:#00b4d8;}
+    .business .card-sim-dot{background:#f9ca24;}
+    .creative .card-sim-dot{background:#e056fd;}
+    .law .card-sim-dot{background:#2d3436;}
+    .teach .card-sim-dot{background:#00b894;}
+    .engineer .card-sim-dot{background:#e17055;}
+    .chef .card-sim-dot{background:#fd79a8;}
+    .journalist .card-sim-dot{background:#0984e3;}
+    .psycho .card-sim-dot{background:#a29bfe;}
+    .architect .card-sim-dot{background:#fdcb6e;}
+
+    .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:auto;}
+    .card-cta{font-size:13px;font-weight:700;}
+    .medicine .card-cta{color:#6c5ce7;}
+    .coming .card-cta{color:#636e72;}
+    .card-arrow{font-size:18px;transition:transform .2s;display:inline-block;}
+    .coming-badge{background:#f1f2f6;border:1px solid #e0e0e0;border-radius:99px;padding:4px 12px;font-size:11px;color:#999;font-weight:600;}
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+
+<div class="sim-hero">
+  <div class="sim-hero-badge">🎮 Интерактивные симуляции</div>
+  <h1>Почувствуй профессию<br><span class="hl">изнутри</span></h1>
+  <p>Выбери направление и попробуй настоящую рабочую симуляцию — прежде чем принять решение на годы вперёд.</p>
+</div>
+
+<div class="sim-grid">
+
+  <!-- МЕДИЦИНА — доступно -->
+  <a href="simulation-medicine.html" class="sim-card medicine available">
+    <div class="card-icon-wrap">🏥</div>
+    <div class="card-tag">✅ Доступно сейчас</div>
+    <div class="card-title">Медицина</div>
+    <div class="card-desc">Прими пациента, задай правильные вопросы и поставь диагноз. Почувствуй ответственность врача.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>4 реальных клинических случая</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>ИИ-пациент отвечает как настоящий</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>~5 минут на прохождение</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Начать симуляцию</span>
+      <span class="card-arrow">→</span>
+    </div>
+  </a>
+
+  <!-- IT -->
+  <div class="sim-card it coming">
+    <div class="card-icon-wrap">💻</div>
+    <div class="card-tag">IT / Разработка</div>
+    <div class="card-title">IT</div>
+    <div class="card-desc">Дебажь код, общайся с заказчиком и запускай продукт. Один день из жизни разработчика.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Симуляция код-ревью</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Работа с заказчиком</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Дедлайн и стресс-тест</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- БИЗНЕС -->
+  <div class="sim-card business coming">
+    <div class="card-icon-wrap">📊</div>
+    <div class="card-tag">Бизнес / Менеджмент</div>
+    <div class="card-title">Бизнес</div>
+    <div class="card-desc">Прими стратегические решения, управляй командой и выведи стартап на прибыль.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Питч инвесторам</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Управление командой</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Финансовые решения</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ТВОРЧЕСКОЕ -->
+  <div class="sim-card creative coming">
+    <div class="card-icon-wrap">🎨</div>
+    <div class="card-tag">Творческие профессии</div>
+    <div class="card-title">Творческое</div>
+    <div class="card-desc">Создай дизайн для бренда, получи фидбэк клиента и защити своё решение.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>UX/UI дизайн симуляция</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Брифинг с клиентом</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Презентация работы</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ЮРИСТ -->
+  <div class="sim-card law coming">
+    <div class="card-icon-wrap">⚖️</div>
+    <div class="card-tag">Юриспруденция</div>
+    <div class="card-title">Юрист</div>
+    <div class="card-desc">Защити клиента в суде, составь договор и разреши трудовой спор. Один день адвоката.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Симуляция судебного заседания</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Консультация клиента</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Анализ дела</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- УЧИТЕЛЬ -->
+  <div class="sim-card teach coming">
+    <div class="card-icon-wrap">👨‍🏫</div>
+    <div class="card-tag">Образование</div>
+    <div class="card-title">Учитель</div>
+    <div class="card-desc">Проведи урок, объясни сложную тему и справься с трудным классом. День из жизни педагога.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Ведение урока</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Работа с учениками</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Проверка знаний</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ИНЖЕНЕР -->
+  <div class="sim-card engineer coming">
+    <div class="card-icon-wrap">⚙️</div>
+    <div class="card-tag">Инженерия</div>
+    <div class="card-title">Инженер</div>
+    <div class="card-desc">Спроектируй конструкцию, найди неисправность и сдай объект в срок. Жизнь инженера.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Проектирование объекта</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Диагностика неисправности</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Сдача проекта</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ПОВАР -->
+  <div class="sim-card chef coming">
+    <div class="card-icon-wrap">👨‍🍳</div>
+    <div class="card-tag">Кулинария</div>
+    <div class="card-title">Шеф-повар</div>
+    <div class="card-desc">Создай меню, приготовь блюдо для VIP-гостя и управляй кухней в час пик.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Разработка авторского блюда</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Управление командой кухни</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Работа под давлением</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ЖУРНАЛИСТ -->
+  <div class="sim-card journalist coming">
+    <div class="card-icon-wrap">📰</div>
+    <div class="card-tag">Медиа / Журналистика</div>
+    <div class="card-title">Журналист</div>
+    <div class="card-desc">Возьми интервью, расследуй историю и выпусти материал в дедлайн. Работа в редакции.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Интервью с источником</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Расследование и факт-чек</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Публикация материала</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- ПСИХОЛОГ -->
+  <div class="sim-card psycho coming">
+    <div class="card-icon-wrap">🧠</div>
+    <div class="card-tag">Психология</div>
+    <div class="card-title">Психолог</div>
+    <div class="card-desc">Проведи сеанс терапии, помоги клиенту справиться с тревогой и выстрой план работы.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Первичная консультация</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Работа с тревогой клиента</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Составление плана терапии</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+  <!-- АРХИТЕКТОР -->
+  <div class="sim-card architect coming">
+    <div class="card-icon-wrap">🏛️</div>
+    <div class="card-tag">Архитектура</div>
+    <div class="card-title">Архитектор</div>
+    <div class="card-desc">Спроектируй здание, защити концепцию перед заказчиком и учти все нормативы.</div>
+    <div class="card-sims">
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Разработка концепции</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Защита проекта</div>
+      <div class="card-sim-item"><div class="card-sim-dot"></div>Согласование с нормами</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-cta">Скоро</span>
+      <span class="coming-badge">В разработке</span>
+    </div>
+  </div>
+
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

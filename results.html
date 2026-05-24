@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CareerQuest — Твой результат</title>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body data-page="test">
+<div id="nav-placeholder"></div>
+
+<div class="results-page">
+  <div class="results-hero">
+    <div class="container">
+      <div class="badge badge-primary" style="margin-bottom:20px" data-i18n="results.type_label">Твой тип личности</div>
+      <div class="mbti-type-badge" id="mbti-badge">ENFP</div>
+      <div class="mbti-type-name" id="mbti-type-name">Борец</div>
+      <p class="mbti-type-desc" id="mbti-type-desc">Свободолюбивый дух с заразительным энтузиазмом и творческим взглядом на мир.</p>
+      <div class="type-traits" id="type-traits"></div>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        <a href="simulation.html" class="btn btn-primary" data-i18n="results.try_sim">Попробовать симуляцию</a>
+        <a href="profile.html" class="btn btn-outline" data-i18n="results.view_profile">Открыть профиль</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div style="margin-top:60px">
+      <h2 class="section-title" data-i18n="results.careers_title">Подходящие профессии</h2>
+      <p class="section-sub" data-i18n="results.careers_sub">Основано на твоём типе личности и рынке Узбекистана</p>
+      <div class="careers-grid" id="careers-grid"></div>
+    </div>
+
+    <!-- Retake -->
+    <div style="text-align:center;margin-top:60px;padding:40px;background:var(--bg-card);border-radius:var(--radius);box-shadow:var(--shadow)">
+      <div style="font-size:28px;margin-bottom:12px">🔄</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">Хочешь пройти ещё раз?</div>
+      <div style="font-size:14px;color:var(--text-mid);margin-bottom:20px">Результаты могут меняться в зависимости от твоего состояния</div>
+      <a href="register.html" class="btn btn-outline btn-sm">Пройти заново</a>
+    </div>
+  </div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="js/i18n.js"></script>
+<script src="js/main.js"></script>
+<script src="js/test.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    renderResults();
+  });
+</script>
+</body>
+</html>
